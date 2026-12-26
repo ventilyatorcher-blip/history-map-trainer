@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>История на карте — тренажёр ЕГЭ</title>
+<style>
+body{margin:0;background:#eef3f5;color:#193744;font:16px/1.5 Arial,sans-serif}header{background:#124456;color:white;padding:24px}main,footer{max-width:1100px;margin:auto;padding:20px}
+.card,.tools{background:white;padding:20px;margin:16px 0;border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+img{max-width:100%;height:auto}input,select,button{font:inherit;padding:8px}
+.exam details{display:none}
+@media(max-width:750px){.grid{display:block}}
+</style></head><body>
+<header><h1>История на карте</h1>
+<p>Тренажёр по заданиям открытого банка ФИПИ</p></header><main>
+<div class="tools"><label>Вариант: <select id="variant" onchange="show()">
+<option value="0">237570 — Вариант 1</option>
+<option value="1">B2ABB8 — Вариант 2</option></select></label>
+<label> Режим: <select id="mode" onchange="show()">
+<option value="learn">Обучение</option><option value="exam">ЕГЭ</option>
+</select></label></div><div id="content"></div>
+<p>Материалы: <a href="https://ege.fipi.ru/">Открытый банк ФИПИ</a> ·
+<a href="history-map-trainer.html">Демоверсия 2027</a></p></main>
+<script>
+const sets=[
+{img:'fipi-237570.jpg',title:'Вариант 1',q:[
+'Укажите век, когда в состав Московского государства вошёл город, обозначенный на схеме цифрой «1». Ответ запишите словом.',
+'Назовите московского князя, ко времени правления которого относятся события, обозначенные на схеме стрелками.',
+'Назовите литовского князя, командовавшего войсками, действия которых обозначены в легенде схемы цифрой «6».'
+],s:[
+'Цифрой «5» в легенде схемы обозначен поход войска хана Батыя.',
+'Поход войска, обозначенный в легенде цифрой «4», завершился его победой.',
+'На схеме обозначено место битвы, которой посвящено «Сказание о Мамаевом побоище».',
+'В сражении, место которого обозначено цифрой «3», принимали участие монахи-воины Пересвет и Ослябя.',
+'Цифрой «2» обозначено сражение, в котором московско-нижегородское войско одержало первую крупную победу над противником в открытом бою.',
+'На схеме обозначен город, прославившийся семинедельным сопротивлением монгольским завоевателям в 30-х гг. XIII в.'
+],a:[['пятнадцатый'],['дмитрий донской','дмитрий иванович донской'],['ягайло'],['346']],h:[
+'Определите город под номером 1 и вспомните, когда его присоединили к Москве.',
+'Свяжите место главного сражения с прозвищем московского  князя.',
+'Найдите в легенде литовское войско и вспомните союзника Мамая.'
+]},
+{img:'fipi-B2ABB8.jpg',title:'Вариант 2',q:[
+'Заполните пропуск в предложении: «События, обозначенные на схеме стрелками, произошли в ___ веке». Ответ запишите словом.',
+'Заполните пропуск в предложении: «Цифрой «2» на схеме обозначен город ___».',
+'Назовите государственное образование, находившееся в период, которому посвящена схема, на территории, обозначенной римской цифрой «I».'
+],s:[
+'Цифрой «1» на схеме обозначен Владимир.',
+'Столица Волжской Булгарии обозначена на схеме цифрой «5».',
+'Князь Владимир Святославич принял крещение в городе, обозначенном на схеме цифрой «3».',
+'Все походы, обозначенные на схеме стрелками, состоялись в период правления одного и того же князя.',
+'Чёрными стрелками на схеме обозначен поход, состоявшийся раньше других походов, обозначенных на схеме.',
+'В ходе военных походов, обозначенных на схеме, русское войско вышло к Каспийскому морю.'
+],a:[['десятом'],['киев'],['хазарский каганат'],['246']],h:[
+'Вспомните время походов Святослава.',
+'Этот город был столицей Древней Руси.',
+'Государство находилось в низовьях Волги.'
+]}
+];
+function $(id){return document.getElementById(id)}
+function last(){try{return localStorage.getItem('map'+$('variant').value)||'нет'}catch(e){return 'нет'}}
+function show(){
+const d=sets[+$('variant').value], learn=$('mode').value==='learn';
+let html=`<section class="card"><h2>${d.title}</h2><p>Нажмите на карту для увеличения.</p><a href="${d.img}" target="_blank"><img src="${d.img}" alt="Историческая схема"></a><p>Последний результат на этом устройстве: ${last()}</p></section>`;
+d.q.forEach((q,i)=>{
+html+=`<section class="card"><h3>Задание ${i+1}</h3><p>${q}</p>`;
+if(learn)html+=`<details><summary>Подсказка</summary>${d.h[i]}</details>`;
+html+=`<input id="a${i}" aria-label="Ответ ${i+1}"><p id="r${i}"></p></section>`;
+});
+html+=`<section class="card"><h3>Задание 4</h3><p>Выберите три верных суждения.</p>`;
+d.s.forEach((s,i)=>{html+=`<label style="display:block;margin:8px 0"><input type="checkbox" style="width:auto" value="${i+1}"> ${i+1}) ${s}</label>`});
+html+=`<p id="r3"></p><button onclick="check()">Проверить</button> <button onclick="show()">Начать заново</button><p id="result" aria-live="polite"></p></section>`;
+$('content').innerHTML=html;
+}
+function norm(s){return s.toLowerCase().replace(/ё/g,'е').replace(/[^а-я0-9]/g,'')}
+function check(){
+const d=sets[+$('variant').value]; let score=0;
+for(let i=0;i<3;i++){
+let ok=d.a[i].some(x=>norm(x)===norm($('a'+i).value));
+score+=ok?1:0;
+$('r'+i).textContent=ok?'Верно.':'Неверно. Ответ: '+d.a[i][0]+'.';
+}
+const picked=Array.from(document.querySelectorAll('#content input[type=checkbox]:checked'),x=>x.value).join('');
+let ok=picked===d.a[3][0]; score+=ok?1:0;
+$('r3').textContent=(ok?'Верно. ':'Неверно. ')+'Верные номера: '+d.a[3][0].split('').join(', ')+'.';
+$('result').textContent='Полностью верных заданий: '+score+' из 4. Это не баллы ЕГЭ.';
+try{localStorage.setItem('map'+$('variant').value,score+' из 4')}catch(e){}
+}
+show();
+</script>
+</body></html>
